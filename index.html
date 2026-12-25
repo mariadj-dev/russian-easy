@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тетрадь: Russian A1–A2</title>
+<link href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&family=PT+Serif:wght@700&display=swap" rel="stylesheet">
+<style>
+/* ===== Airy two-tone theme: edit colors here ===== */
+:root{
+  --bg:#f8f1eb; --bg-light:#ffffff; --bg-peach:#f6ece3; --bg-sand:#efe3d8;
+  --sky-1:#d8eefc; --sky-2:#f2f9fe; --sky-3:#e1f1fb; --sky-border:#cce3f5;
+  --btn-1:#cbe6fa; --btn-2:#eaf5fe; --btn-border:#b3d7f2; --btn-hover:#b9ddf8; --btn-active:#a9d3f4;
+  --ink:#1e3a52; --soft:#2c3e50; --accent:#2b6a9e; --red:#a8324a; --green:#146c43;
+  --shadow:0 4px 14px rgba(30,58,82,.10); --shadow-lift:0 10px 24px rgba(30,58,82,.16);
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font:17px/1.55 'PT Sans',system-ui,sans-serif;color:var(--ink);
+  background-color:var(--bg);
+  background-image:
+    radial-gradient(ellipse at 10% 5%,var(--bg-light) 0,transparent 45%),
+    radial-gradient(ellipse at 90% 20%,var(--bg-sand) 0,transparent 50%),
+    radial-gradient(ellipse at 25% 85%,var(--bg-peach) 0,transparent 55%),
+    radial-gradient(ellipse at 80% 90%,var(--bg-light) 0,transparent 40%);
+  background-attachment:fixed}
+h1,h2,h3,.ru{font-family:'PT Serif',Georgia,serif}
+.wrap{max-width:1040px;margin:auto;padding:24px 20px 48px}
+h1{margin:0;font-size:2.2rem}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+
+/* Buttons and inputs */
+button,input{font:inherit;color:var(--ink);border:1px solid var(--btn-border);border-radius:12px;padding:7px 14px}
+input{background:var(--bg-light)}
+input[type=checkbox]{accent-color:var(--accent)}
+button{cursor:pointer;background:linear-gradient(135deg,var(--btn-1) 0%,var(--btn-2) 100%);transition:background .15s,box-shadow .15s,transform .15s}
+button:hover:not(:disabled){background:var(--btn-hover);box-shadow:var(--shadow)}
+button:active:not(:disabled){background:var(--btn-active);transform:translateY(1px);box-shadow:none}
+button:disabled{cursor:default;opacity:.7}
+button[aria-pressed=true],button[aria-selected=true],
+button[aria-pressed=true]:hover,button[aria-selected=true]:hover{background:var(--ink);border-color:var(--ink);color:var(--bg-light)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+progress{height:10px;accent-color:var(--accent)}
+
+/* Lesson cards and flashcards */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+.card,.flip{background:linear-gradient(135deg,var(--sky-1) 0%,var(--sky-2) 55%,var(--sky-3) 100%);border:1px solid var(--sky-border);border-radius:16px;box-shadow:var(--shadow);transition:transform .2s,box-shadow .2s}
+.card{padding:18px;display:flex;flex-direction:column;gap:10px;cursor:pointer}
+.card:hover,.flip:hover:not(:disabled){transform:translateY(-3px);box-shadow:var(--shadow-lift)}
+.flip:hover:not(:disabled),.flip:active:not(:disabled){background:linear-gradient(135deg,var(--sky-1) 0%,var(--sky-2) 55%,var(--sky-3) 100%)}
+.card h2{margin:0;font-size:1.2rem;flex:1}
+.flip{display:block;width:100%;min-height:200px;text-align:center}
+.flip .ru{display:block;font-size:2.1rem}
+
+/* Text and study view */
+.badge{font-weight:700;color:var(--red)}
+.soft{color:var(--soft)}
+dialog{width:min(680px,94vw);max-height:90vh;color:var(--ink);background:var(--bg);border:1px solid var(--sky-border);border-radius:16px;padding:20px;box-shadow:var(--shadow-lift)}
+dialog::backdrop{background:rgba(30,58,82,.45)}
+.ex{border-left:4px solid var(--accent);border-radius:8px;background:var(--bg-light);padding:8px 12px;margin:12px 0}
+.ex:nth-of-type(even){border-left-color:var(--red)}
+.ok{color:var(--green);font-weight:700}
+.no{color:var(--red);font-weight:700}
+
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>Тетрадь</h1>
+<div class="soft">Russian lessons for levels A1 and A2</div>
+<nav class="row" id="levels" aria-label="Level"></nav>
+<div class="row">
+<input id="search" type="search" placeholder="Search lessons or topics" aria-label="Search lessons">
+<button data-pref="tr">Transliteration</button>
+<button data-pref="en">English</button>
+<button data-pref="st">Stress marks (Ударение)</button>
+</div>
+<div class="row" id="stats" aria-live="polite"></div>
+<progress id="bar" max="12" value="0" style="width:100%" aria-label="Lessons completed"></progress>
+</header>
+<main class="grid" id="grid"></main>
+</div>
+<dialog id="dlg" aria-labelledby="dtitle"></dialog>
+<script>
+// Data format: "+" follows the stressed vowel. Fields are split by "|".
+// v: Russian|translit|English   g: rule   x: examples   d: speaker|Russian|English
+// q: question|correct answer|explanation|wrong;wrong   (no wrong answers = type it)
+const L=(level,title,topic,min,v,g,x,d,q)=>({level,title,topic,min,v,g,x,d,q,id:level+title});
+const LESSONS=[
+L('A1','Cyrillic alphabet','Alphabet',12,
+['ма+ма|MA-ma|mum','дом|dom|house','рестора+н|res-ta-RAN|restaurant','спаси+бо|spa-SEE-ba|thank you'],
+'Russian has 33 letters. Some look Latin but sound different: В = v, Н = n, Р = r, С = s. Unstressed о sounds like a.',
+['Москва+|Moscow (the о sounds like a)','метро+|metro (р is a rolled r)'],
+['Анна|Э+то рестора+н?|Is this a restaurant?','Иван|Нет, э+то банк.|No, this is a bank.'],
+['Which sound does Р make?|r|Р is a rolled r.|p;g','Which letter sounds like "n"?|Н|Cyrillic Н is n.|П;И','Type the Russian word for "house".|дом|д = d, о = o, м = m.']),
+L('A1','Greetings and introductions','Greetings',10,
+['Здра+вствуйте|ZDRA-stvuy-tye|hello (formal)','Приве+т|pree-VYET|hi (informal)','Как вас зову+т?|kak vas za-VOOT|What is your name?','О+чень прия+тно|O-chen pree-YAT-na|nice to meet you'],
+'Use вы with strangers and elders, ты with friends. "Меня+ зову+т…" means "my name is…" (literally "they call me").',
+['Меня+ зову+т О+льга.|My name is Olga.','Как тебя+ зову+т?|What is your name? (informal)'],
+['Анна|Здра+вствуйте! Как вас зову+т?|Hello! What is your name?','Том|Меня+ зову+т Том.|My name is Tom.','Анна|О+чень прия+тно.|Nice to meet you.'],
+['How do you greet your new boss?|Здра+вствуйте|It is the formal greeting.|Приве+т;Пока+','Complete: Меня+ ___ Том.|зову+т|Меня зовут = my name is.','Which pronoun is informal?|ты|ты is for friends and family.|вы;они+']),
+L('A1','Numbers and prices','Numbers',12,
+['оди+н, два, три|a-DEEN, dva, tree|one, two, three','пять|pyat’|five','сто|sto|hundred','Ско+лько сто+ит?|SKOL’-ka STO-it|How much is it?'],
+'After 1 use рубль, after 2–4 рубля+, after 5–20 рубле+й. Larger numbers follow their last digit (21 рубль).',
+['два рубля+|two roubles','пять рубле+й|five roubles'],
+['Покупатель|Ско+лько сто+ит ко+фе?|How much is the coffee?','Продавец|Две+сти рубле+й.|Two hundred roubles.'],
+['3 ___|рубля+|2–4 take рубля.|рубль;рубле+й','Type "five" in Russian.|пять|Note the soft sign ь.','What is сто?|100|сто = one hundred.|10;1000']),
+L('A1','Gender and plurals','Grammar',10,
+['стол|stol|table (masculine)','кни+га|KNEE-ga|book (feminine)','окно+|ak-NO|window (neuter)','столы+|sta-LY|tables'],
+'Nouns ending in a consonant are usually masculine, in -а/-я feminine, in -о/-е neuter. Plurals often take -ы or -и (always -и after к, г, х and ж, ш, щ, ч). Neuters take -а/-я.',
+['мой стол, моя+ кни+га|my table, my book','о+кна|windows'],
+['Маша|Э+то твоя+ кни+га?|Is this your book?','Петя|Да, моя+. А э+то мои+ журна+лы.|Yes, mine. And these are my magazines.'],
+['Gender of окно+?|neuter|It ends in -о.|masculine;feminine','Plural of кни+га|кни+ги|After г write и.','___ маши+на (my car)|моя+|маши+на is feminine.|мой;моё']),
+L('A1','Present tense basics','Verbs',15,
+['чита+ть|chee-TAT’|to read','я чита+ю|ya chee-TA-yu|I read','говори+ть|ga-va-REET’|to speak','я говорю+|ya ga-va-RYU|I speak'],
+'First conjugation: -ю, -ешь, -ет, -ем, -ете, -ют. Second: -ю, -ишь, -ит, -им, -ите, -ят. One present tense covers "I read" and "I am reading".',
+['Ты чита+ешь.|You read.','Они+ говоря+т по-ру+сски.|They speak Russian.'],
+['Лена|Ты говори+шь по-ру+сски?|Do you speak Russian?','Джон|Немно+го. Я изуча+ю ру+сский.|A little. I am studying Russian.'],
+['Он ___ (чита+ть)|чита+ет|он takes -ет.|чита+ю;чита+ешь','Мы ___ (говори+ть)|говори+м|Second conjugation мы: -им.','Я ___ по-ру+сски.|говорю+|я takes -ю.|говори+т;говоря+т']),
+L('A1','Ordering food','Food',10,
+['меню+|mee-NYU|menu','Мо+жно счёт?|MOZH-na shchyot|May I have the bill?','Я бу+ду борщ.|ya BOO-du borshch|I’ll have borscht.','вода+|va-DA|water'],
+'To order, say "Мне…, пожа+луйста" or "Я бу+ду…". Feminine -а changes to -у in the object: вода+ → во+ду.',
+['Мне во+ду, пожа+луйста.|Water for me, please.','Я бу+ду сала+т.|I’ll have a salad.'],
+['Официант|Что вы бу+дете?|What will you have?','Гость|Борщ и чай, пожа+луйста.|Borscht and tea, please.','Официант|Хорошо+.|Very well.'],
+['Мне ___, пожа+луйста. (вода+)|во+ду|-а becomes -у.','What is счёт?|the bill|Ask for it at the end.|the menu;the soup','Я ___ чай.|бу+ду|я буду = I will have.|бу+дет;бу+дешь']),
+L('A2','Accusative and genitive in context','Cases',18,
+['Я ви+жу бра+та.|ya VEE-zhu BRA-ta|I see my brother.','У меня+ нет вре+мени.|u mee-NYA nyet VRE-mee-nee|I have no time.','ча+шка ча+я|CHASH-ka CHA-ya|a cup of tea','без са+хара|byez SA-kha-ra|without sugar'],
+'Accusative marks the direct object (-а → -у; animate masculine adds -а/-я). Genitive follows нет, без, amounts and possession (-а/-я for masculine, -ы/-и for feminine).',
+['Я чита+ю кни+гу.|Accusative: I am reading a book.','Здесь нет кни+ги.|Genitive: there is no book here.'],
+['Оля|У тебя+ есть маши+на?|Do you have a car?','Макс|Нет, у меня+ нет маши+ны.|No, I don’t have a car.'],
+['Я люблю+ ___ (му+зыка)|му+зыку|Direct object: accusative.','чай без ___ (молоко+)|молока+|без takes genitive.|молоко+;молоку+','Я зна+ю ___ (Ива+н)|Ива+на|Animate masculine adds -а.|Ива+н;Ива+ну']),
+L('A2','Verbs of motion','Verbs',18,
+['идти+|ee-TEE|to go on foot (one way)','ходи+ть|kha-DEET’|to go on foot (regularly)','е+хать|YE-khat’|to go by transport (one way)','е+здить|YEZ-deet’|to go by transport (regularly)'],
+'Use идти+/е+хать for one trip in one direction, ходи+ть/е+здить for habits and round trips.',
+['Я иду+ в шко+лу.|I am walking to school (now).','Я хожу+ в спортза+л.|I go to the gym (regularly).'],
+['Ира|Куда+ ты идёшь?|Where are you going?','Олег|В парк. А ты?|To the park. And you?','Ира|Я е+ду домо+й.|I’m heading home (by transport).'],
+['Ка+ждый день я ___ на рабо+ту пешко+м.|хожу+|A habit: ходить.|иду+;е+ду','Сейча+с мы ___ в Каза+нь на по+езде.|е+дем|One trip by transport.|е+здим;идём','Я ___ в магази+н (right now, on foot).|иду+|One direction, now.']),
+L('A2','Past and future tense','Verbs',15,
+['я был / была+|ya byl / by-LA|I was (m / f)','я бу+ду рабо+тать|ya BOO-du ra-BO-tat’|I will be working','прочита+л|pra-chee-TAL|read (finished)','прочита+ю|pra-chee-TA-yu|I will read (and finish)'],
+'Past: -л, -ла, -ло, -ли, agreeing with gender and number. Imperfective future: бу+ду + infinitive. Perfective verbs conjugate directly for the future.',
+['Она+ чита+ла.|She was reading.','Я напишу+ письмо+.|I will write (and finish) the letter.'],
+['Саша|Что ты де+лал вчера+?|What did you do yesterday?','Катя|Я смотре+ла фильм.|I watched a film.','Саша|А за+втра?|And tomorrow?','Катя|Бу+ду отдыха+ть.|I’ll rest.'],
+['Она+ ___ до+ма. (быть, past)|была+|Feminine: -ла.','За+втра я ___ рабо+тать.|бу+ду|я буду + infinitive.|был;бу+дет','Which is perfective?|сде+лать|It names a completed action.|де+лать;чита+ть']),
+L('A2','Directions and transit','Travel',14,
+['нале+во|na-LYE-va|to the left','напра+во|na-PRA-va|to the right','пря+мо|PRYA-ma|straight ahead','остано+вка|as-ta-NOF-ka|bus stop'],
+'Ask "Как пройти+ к…?" (on foot) with the dative. "На + prepositional" says how you travel: на авто+бусе, на метро+.',
+['Как пройти+ к вокза+лу?|How do I get to the station?','Я е+ду на авто+бусе.|I’m going by bus.'],
+['Турист|Извини+те, где метро+?|Excuse me, where is the metro?','Прохожий|Иди+те пря+мо, пото+м нале+во.|Go straight, then left.'],
+['"Turn right" uses…|напра+во|право = right.|нале+во;пря+мо','Я е+ду на ___ (авто+бус)|авто+бусе|Prepositional -е.','Как пройти+ к ___? (парк)|па+рку|к takes dative.|па+рк;па+рка']),
+L('A2','Daily routines','Daily life',12,
+['встава+ть|fsta-VAT’|to get up','за+втракать|ZAF-tra-kat’|to have breakfast','умыва+ться|u-my-VAT’-sya|to wash (oneself)','ложи+ться спать|la-ZHEET’-sya spat’|to go to bed'],
+'Reflexive verbs end in -ся after a consonant and -сь after a vowel: я умыва+юсь, он умыва+ется. Time: в семь часо+в.',
+['Я встаю+ в семь.|I get up at seven.','Он одева+ется.|He is getting dressed.'],
+['Нина|Когда+ ты встаёшь?|When do you get up?','Юра|В шесть. Пото+м за+втракаю.|At six. Then I have breakfast.'],
+['Я умыва+___|юсь|After a vowel use -сь.|юся;ется','Я ___ в семь. (встава+ть)|встаю+|The -ва- drops out.','Ве+чером я ___ спать.|ложу+сь|ложиться: я ложусь.|ложи+тся;ложи+шься']),
+L('A2','Making plans','Social',12,
+['Дава+й встре+тимся!|da-VAY FSTRYE-teem-sya|Let’s meet!','Ты свобо+ден?|ty sva-BO-dyen|Are you free? (to a man)','в суббо+ту|f su-BO-tu|on Saturday','с удово+льствием|s u-da-VOL’-stvee-yem|with pleasure'],
+'Suggest with "Дава+й + мы-form". Days take в + accusative. Свобо+ден (m), свобо+дна (f).',
+['Дава+й пойдём в кино+.|Let’s go to the cinema.','Уви+димся в сре+ду.|See you on Wednesday.'],
+['Дима|Ты свобо+дна в суббо+ту?|Are you free on Saturday?','Вера|Да. А что?|Yes. Why?','Дима|Дава+й пойдём в теа+тр!|Let’s go to the theatre!','Вера|С удово+льствием!|I’d love to!'],
+['в ___ (пя+тница)|пя+тницу|в + accusative.','A woman says "I am free":|Я свобо+дна.|Feminine ending -а.|Я свобо+ден.;Я свобо+дны.','Дава+й ___ в кафе+.|пойдём|Дава+й + мы-form.|пойду+;пойти+'])
+];
+
+const KEY='tetrad-v1';
+let S={done:{},scores:{},xp:0,streak:0,last:'',tr:true,en:true,st:true};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=s=>document.querySelector(s), dlg=$('#dlg');
+const ru=s=>s.replace(/\+/g,S.st?'\u0301':'');
+const plain=s=>s.replace(/[+\u0301.!?]/g,'').trim().toLowerCase().replace(/ё/g,'е');
+const day=(o=0)=>new Date(Date.now()-o*864e5).toDateString();
+let level='All',cur,tab=0,card=0,flipped=false,qi=0,score=0,answered=null,shown={};
+
+function home(){
+  $('#levels').innerHTML=[['All','All lessons'],['A1','A1 (Beginner)'],['A2','A2 (Elementary)']].map(([k,n])=>`<button data-level="${k}" aria-pressed="${level==k}">${n}</button>`).join('');
+  document.querySelectorAll('[data-pref]').forEach(b=>b.setAttribute('aria-pressed',S[b.dataset.pref]));
+  const done=LESSONS.filter(l=>S.done[l.id]).length;
+  const streak=S.last==day()||S.last==day(1)?S.streak:0;
+  $('#stats').textContent=`Completed: ${done} of ${LESSONS.length}. XP: ${S.xp}. Day streak: ${streak}.`;
+  $('#bar').value=done;
+  const f=plain($('#search').value);
+  $('#grid').innerHTML=LESSONS.map((l,i)=>(level!='All'&&l.level!=level)||!plain(l.title+' '+l.topic+' '+l.v.join(' ')).includes(f)?'':
+  `<article class="card" data-open="${i}"><div><span class="badge">${l.level}</span> <span class="soft">${l.topic}, ${l.min} min</span></div><h2>${l.title}</h2>
+  <label><input type="checkbox" data-done="${i}" ${S.done[l.id]?'checked':''}> Completed${l.id in S.scores?` (best ${S.scores[l.id]}/${l.q.length})`:''}</label>
+  <button data-open="${i}">Start lesson</button></article>`).join('')||'<p>No lessons match. Try another word or choose All lessons.</p>';
+}
+
+const audio=t=>'speechSynthesis' in window?`<button data-say="${t.replace(/\+/g,'')}" aria-label="Play pronunciation">🔊 Listen</button>`:'<span class="soft">Audio isn’t available in this browser.</span>';
+function say(t){
+  const u=new SpeechSynthesisUtterance(t);u.lang='ru-RU';u.rate=.85;
+  const vs=speechSynthesis.getVoices(),v=vs.find(v=>v.lang.startsWith('ru'));
+  if(v)u.voice=v;else if(vs.length&&$('#note'))$('#note').textContent='No Russian voice found. Add one in your system speech settings, or read the transliteration.';
+  speechSynthesis.cancel();speechSynthesis.speak(u);
+}
+
+function view(focus){
+  const l=cur;let h='';
+  if(tab==0){
+    const [r,t,e]=l.v[card].split('|');
+    h=`<button class="flip" data-act="flip" aria-live="polite">${flipped?`<b>${S.en?e:'English is hidden'}</b>`:`<span class="ru" lang="ru">${ru(r)}</span>`}${S.tr?`<span class="soft">${t}</span>`:''}</button>
+    <div class="row"><button data-act="prev">Previous</button><span>${card+1} / ${l.v.length}</span><button data-act="next">Next</button>${audio(r)}</div>
+    <p class="soft">Space flips the card. Left and right arrows change cards.</p><p id="note" role="status"></p>`;
+  }else if(tab==1){
+    h=`<p>${ru(l.g)}</p>`+l.x.map(x=>{const[r,e]=x.split('|');return `<div class="ex"><div class="ru" lang="ru">${ru(r)}</div>${S.en?e:''} ${audio(r)}</div>`}).join('');
+  }else if(tab==2){
+    h=l.d.map((x,i)=>{const[n,r,e]=x.split('|');return `<div class="ex"><b>${n}:</b> <span class="ru" lang="ru">${ru(r)}</span><div class="row">${audio(r)}${S.en?`<button data-line="${i}" aria-expanded="${!!shown[i]}">${shown[i]?'Hide':'Show'} translation</button>`:''}</div>${S.en&&shown[i]?e:''}</div>`}).join('');
+  }else if(qi>=l.q.length){
+    h=`<h3>Lesson complete</h3><p>You scored ${score} of ${l.q.length}. The card is marked as done.</p><button data-act="retry">Try again</button>`;
+  }else{
+    const[q,a,why,w]=l.q[qi].split('|');
+    h=`<p class="soft">Question ${qi+1} of ${l.q.length}</p><h3>${ru(q)}</h3>`;
+    if(w){
+      const o=w.split(';');o.splice(qi%3,0,a);
+      h+=`<div class="row">${o.map(x=>`<button data-ans="${x}" ${answered!=null?'disabled':''}>${ru(x)}</button>`).join('')}</div>`;
+    }else h+=`<div class="row"><input id="fill" lang="ru" autocomplete="off" aria-label="Your answer" value="${answered||''}" ${answered!=null?'disabled':''}><button data-act="check">Check</button></div>
+      <div class="row" aria-label="Russian keyboard">${[...'абвгдеёжзийклмнопрстуфхцчшщъыьэюя'].map(c=>`<button data-key="${c}">${c}</button>`).join('')}<button data-key="⌫">⌫</button></div>`;
+    if(answered!=null)h+=`<p role="status" class="${plain(answered)==plain(a)?'ok':'no'}">${plain(answered)==plain(a)?'Correct.':'Not quite. Answer: '+ru(a)}</p><p>${ru(why)}</p><button data-act="forward">Continue</button>`;
+  }
+  dlg.innerHTML=`<div class="row"><h2 id="dtitle" style="flex:1;margin:0">${l.title}</h2><button data-act="close">Close</button></div>
+  <div class="row" role="tablist">${['Vocabulary','Grammar','Dialogue','Quick check'].map((n,i)=>`<button role="tab" aria-selected="${tab==i}" data-tab="${i}">${i+1}. ${n}</button>`).join('')}</div>${h}`;
+  if(focus)dlg.querySelector(focus)?.focus();
+}
+
+function complete(l,on){
+  if(on&&!S.done[l.id]){
+    S.xp+=20;
+    if(S.last!=day()){S.streak=S.last==day(1)?S.streak+1:1;S.last=day()}
+  }else if(!on&&S.done[l.id])S.xp-=20;
+  if(on)S.done[l.id]=1;else delete S.done[l.id];
+  save();home();
+}
+function answer(x){
+  if(answered!=null||!x.trim())return;
+  answered=x;if(plain(x)==plain(cur.q[qi].split('|')[1]))score++;
+  view('[data-act=forward]');
+}
+const resetQuiz=()=>{qi=0;score=0;answered=null};
+function move(n){card=(card+n+cur.v.length)%cur.v.length;flipped=false;view('.flip')}
+
+document.addEventListener('click',e=>{
+  const t=e.target;
+  if(t.dataset.done!=null)return complete(LESSONS[t.dataset.done],t.checked);
+  if(t.closest('label'))return;
+  const b=t.closest('button'),c=t.closest('[data-open]');
+  if(c){cur=LESSONS[c.dataset.open];tab=card=0;flipped=false;shown={};resetQuiz();view();dlg.showModal();return}
+  if(!b)return;
+  const d=b.dataset;
+  if(d.level){level=d.level;home()}
+  else if(d.pref){S[d.pref]=!S[d.pref];save();home()}
+  else if(d.say)say(d.say);
+  else if(d.tab){tab=+d.tab;view(`[data-tab="${tab}"]`)}
+  else if(d.line){shown[d.line]=!shown[d.line];view(`[data-line="${d.line}"]`)}
+  else if(d.ans)answer(d.ans);
+  else if(d.key){const i=$('#fill');if(!i.disabled)i.value=d.key=='⌫'?i.value.slice(0,-1):i.value+d.key}
+  else if(d.act=='close')dlg.close();
+  else if(d.act=='flip'){flipped=!flipped;view('.flip')}
+  else if(d.act=='prev')move(-1);
+  else if(d.act=='next')move(1);
+  else if(d.act=='check')answer($('#fill').value);
+  else if(d.act=='retry'){resetQuiz();view()}
+  else if(d.act=='forward'){
+    qi++;answered=null;
+    if(qi==cur.q.length){S.scores[cur.id]=Math.max(score,S.scores[cur.id]||0);complete(cur,true);save();home()}
+    view('#fill,[data-ans],[data-act=retry]');
+  }
+});
+document.addEventListener('keydown',e=>{
+  if(!dlg.open)return;
+  if(e.target.id=='fill'){if(e.key=='Enter'){e.preventDefault();answer(e.target.value)}return}
+  if(tab!=0)return;
+  if(e.key=='ArrowLeft')move(-1);
+  else if(e.key=='ArrowRight')move(1);
+  else if(e.key==' '&&e.target.tagName!='BUTTON'){e.preventDefault();flipped=!flipped;view('.flip')}
+});
+dlg.addEventListener('close',()=>{window.speechSynthesis?.cancel();home()});
+$('#search').addEventListener('input',home);
+home();
+</script>
+</body>
+</html>
