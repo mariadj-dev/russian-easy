@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Russian B1–B2 Study Desk</title>
+<meta name="claude:search" content="A Russian study app for intermediate and upper-intermediate (B1 and B2) learners. Read lessons, take quizzes, review spaced-repetition flashcards and search a vocabulary bank, in a calm editorial layout with light and dark modes.">
+<link href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&family=PT+Serif:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script>tailwind.config={darkMode:'class'}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.383.0/dist/umd/lucide.min.js"></script>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{font-family:'PT Sans',system-ui,sans-serif;background:#f8f6f1;color:#1e2233}.dark body{background:#111522;color:#e8e9f0}
+h1,h2,h3,.ru{font-family:'PT Serif',Georgia,serif}
+.box{background:#fff;border:1px solid #dedbd2;border-radius:12px;padding:1.25rem}.dark .box{background:#1a2033;border-color:#2e3650}
+.btn{border:1px solid #a5a9bd;border-radius:8px;padding:.5rem .9rem;min-height:42px;display:inline-flex;align-items:center;justify-content:center;gap:.4rem}.btn:disabled{opacity:.4}
+.on{background:#312e81;color:#fff;border-color:#312e81}
+select,input{background:transparent;border:1px solid #a5a9bd;border-radius:8px;padding:.5rem;min-height:42px}option{color:#111}
+.scene{perspective:1200px}.card{display:grid;transform-style:preserve-3d;transition:transform .5s}.card.flipped{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;min-height:340px}.back{transform:rotateY(180deg)}
+@media(prefers-reduced-motion:reduce){.card{transition:none}}
+html:not(.dark) body{background:radial-gradient(circle at 20% 20%,#fff 0%,#f6ece3 45%,#efe3d8 100%) fixed #f8f1eb;color:#2c3e50;font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;min-height:100vh}
+html:not(.dark) .box{background:linear-gradient(135deg,#d8eefc 0%,#f2f9fe 55%,#e1f1fb 100%);border-color:#cce3f5;border-radius:16px;box-shadow:0 8px 20px rgba(100,149,190,.15);color:#1e3a52;padding:24px}
+html:not(.dark) .box:not(.face){transition:transform .2s ease,box-shadow .2s ease}
+html:not(.dark) .box:not(.face):hover{transform:translateY(-4px);box-shadow:0 12px 24px rgba(100,149,190,.22)}
+html:not(.dark) .btn:not(.on):not([class*="bg-"]){background:linear-gradient(135deg,#cbe6fa 0%,#eaf5fe 100%);border-color:#b3d7f2;border-radius:12px;color:#1e3a52;font-weight:600;padding:10px 20px;transition:background .2s ease,transform .15s ease}
+html:not(.dark) .btn:not(.on):not([class*="bg-"]):not(:disabled):hover{background:linear-gradient(135deg,#b8dcf7 0%,#d8eefc 100%);transform:scale(1.02)}
+</style></head><body><div id="root"></div>
+<script>
+const {useState,useEffect}=React, html=htm.bind(React.createElement);
+// "+" follows a stressed vowel
+const LESSONS=[
+{id:'motion',level:'B1',cat:'Cases & Verbs',title:'Verbs of motion with prefixes',
+points:['по- marks setting off: пойти+ (to set off, to go).','при- marks arrival (прийти+), у- departure (уйти+).','за- marks a brief visit on the way: зайти+ в / к.','Imperfective partners: приходи+ть, уходи+ть, заходи+ть.'],
+ex:['Он пришё+л домо+й по+здно.|He came home late.','Она+ уже+ ушла+ с рабо+ты.|She has already left work.','Зайди+ ко мне по+сле заня+тий.|Drop by my place after class.','Пошли+ в кино+!|Let’s go to the cinema!'],
+quiz:[['По доро+ге домо+й я ___ в апте+ку.',['зашё+л','ушё+л','пришё+л'],0,'за- is a short stop along the way.'],['Дире+ктора нет, он уже+ ___.',['зашё+л','ушё+л','пошё+л'],1,'He has left and is gone: у-.'],['Она+ всегда+ ___ на рабо+ту во+время.',['придё+т','пришла+','прихо+дит'],2,'всегда+ signals a habit, so use the imperfective.']]},
+{id:'instr',level:'B1',cat:'Cases & Verbs',title:'The instrumental case in depth (твори+тельный паде+ж)',
+points:['Endings: -ом/-ем (masculine, neuter), -ой/-ей (feminine), -ами/-ями (plural).','Professions and roles follow быть (past, future), стать, рабо+тать.','Tools and means take no preposition: писа+ть ру+чкой.','Times of day and seasons: у+тром, ве+чером, зимо+й, ле+том.'],
+ex:['Мой брат рабо+тает инжене+ром.|My brother works as an engineer.','Мы ре+жем хлеб ножо+м.|We cut bread with a knife.','Зимо+й я ката+юсь на лы+жах.|In winter I go skiing.','Она+ хо+чет стать врачо+м.|She wants to become a doctor.'],
+quiz:[['Он мечта+ет стать ___.',['пило+т','пило+том','пило+та'],1,'стать takes the instrumental.'],['Ребё+нок рису+ет ___.',['карандашо+м','каранда+ш','с карандашо+м'],0,'A tool takes the bare instrumental, without с.'],['___ мы обы+чно гуля+ем в па+рке.',['Ве+чер','Ве+чера','Ве+чером'],2,'Time of day: ве+чером.']]},
+{id:'rent',level:'B1',cat:'Conversation',title:'Everyday dialogues: renting an apartment',
+points:['снима+ть кварти+ру means to rent as a tenant; сдава+ть means to let.','Ask about costs with вхо+дит ли … в пла+ту?','зало+г is the deposit; коммуна+льные услу+ги are utilities.'],
+ex:['Здра+вствуйте! Я звоню+ по объявле+нию. Кварти+ра ещё+ свобо+дна?|Hello! I’m calling about the ad. Is the flat still available?','Да. Когда+ вы хоти+те её+ посмотре+ть?|Yes. When would you like to see it?','Коммуна+льные услу+ги вхо+дят в пла+ту?|Are utilities included in the rent?','Ну+жно внести+ зало+г за оди+н ме+сяц.|You need to pay a one-month deposit.'],
+quiz:[['Мы хоти+м ___ кварти+ру на год.',['сдать','снять','сня+ли'],1,'A tenant uses снять or снима+ть.'],['Хозя+ин ___ кварти+ру студе+нтам.',['сдаё+т','снима+ет','берё+т'],0,'The owner lets: сдава+ть, plus the dative.'],['Ско+лько сто+ит кварти+ра ___?',['в ме+сяце','ме+сяцем','в ме+сяц'],2,'“Per month” is в ме+сяц (accusative).']]},
+{id:'aspect',level:'B2',cat:'Grammar',title:'Aspect nuances in past and future',
+points:['Imperfective can state that an action happened at all: Ты чита+л э+ту кни+гу?','It can also describe a reversed result: Я открыва+л окно+ (it is closed again).','Perfective stresses a result that matters now: Я откры+л окно+.','Negated imperative: не забу+дь warns of an accident; не открыва+й forbids.','Future: бу+ду писа+ть is a process; напишу+ promises a result.'],
+ex:['Кто открыва+л окно+?|Who had the window open? (It’s shut now.)','Кто откры+л окно+?|Who opened the window? (It’s still open.)','За+втра я бу+ду гото+виться к экза+мену.|Tomorrow I’ll be preparing for the exam.','Смотри+ не упади+!|Watch you don’t fall!'],
+quiz:[['К тебе+ кто-то ___, но не дожда+лся и ушё+л.',['пришё+л','приходи+л','придё+т'],1,'The visitor came and left again, so the result is undone.'],['Я обяза+тельно ___ тебе+ ве+чером.',['позвоню+','бу+ду позвони+ть','позвони+л'],0,'One completed future action: perfective present form.'],['Осторо+жно, не ___ ча+шку!',['разбива+й','разбива+ть','разбе+й'],2,'A warning against an accident uses the perfective.']]},
+{id:'part',level:'B2',cat:'Reading',title:'Participles and verbal adverbs (прича+стия и дееприча+стия)',
+points:['A participle describes a noun and agrees with it: студе+нт, чита+ющий докла+д.','Past passive short forms report results: догово+р подпи+сан.','A verbal adverb adds an action by the same subject: чита+я (while reading), прочита+в (having read).','Both are typical of formal and written Russian.'],
+ex:['Компа+ния, основа+вшая э+тот фонд, опубликова+ла отчё+т.|The company that founded this fund has published a report.','Реше+ние бы+ло при+нято единогла+сно.|The decision was adopted unanimously.','Изучи+в докуме+нты, коми+ссия сде+лала вы+воды.|Having studied the documents, the commission drew conclusions.','Учи+тывая ситуа+цию, мы отложи+ли встре+чу.|Given the situation, we postponed the meeting.'],
+quiz:[['Лю+ди, ___ в э+том до+ме, жа+луются на шум.',['живу+щие','живя+','живу+щих'],0,'It agrees with лю+ди: nominative plural.'],['___ рабо+ту, он пошё+л домо+й.',['Зака+нчивающий','Зако+нчив','Зако+нченный'],1,'A completed earlier action: perfective verbal adverb.'],['Догово+р уже+ ___.',['подписа+в','подпи+сывая','подпи+сан'],2,'Short passive participle as the predicate.']]},
+{id:'debate',level:'B2',cat:'Conversation',title:'Opinions, nuance and debate',
+points:['State a view: на мой взгляд, мне ка+жется, я счита+ю, что …','Concede and counter: тем не ме+нее, с друго+й стороны+, хотя+.','Doubt: вряд ли (hardly), не факт, что … (informal).'],
+ex:['На мой взгляд, э+то сли+шком упрощё+нный подхо+д.|In my view, this approach is too simplistic.','Прое+кт до+рог; тем не ме+нее он необходи+м.|The project is expensive; nevertheless, it is necessary.','С одно+й стороны+, э+то удо+бно, с друго+й — риско+ванно.|On the one hand it’s convenient, on the other it’s risky.','Вряд ли они+ согла+сятся.|They are unlikely to agree.'],
+quiz:[['Пого+да была+ плоха+я, ___ мы пошли+ гуля+ть.',['поэ+тому','тем не ме+нее','потому+ что'],1,'It contrasts with what was expected.'],['___ он придё+т: он о+чень за+нят.',['Вряд ли','Наве+рняка','Кста+ти'],0,'Being busy makes it unlikely.'],['С одно+й стороны+…, с ___ стороны+…',['второ+й','ино+й раз','друго+й'],2,'The fixed pair is с одно+й … с друго+й.']]}];
+// level|part of speech|word|meaning|grammar|example|translation|note
+const CARDS=`B1|verb|реша+ть / реши+ть|to decide, solve|Pair: impf. реша+ть, pf. реши+ть|Мы реши+ли пое+хать на мо+ре.|We decided to go to the seaside.|With an infinitive or an accusative object.
+B1|verb|сове+товать / посове+товать|to advise|Pair: impf. / pf.; + dative|Что вы мне посове+туете?|What would you advise me?|The person advised is in the dative.
+B1|verb|договори+ться (pf.)|to agree, arrange|Pair: impf. догова+риваться|Дава+й договори+мся о встре+че.|Let’s arrange a meeting.|о + prepositional.
+B1|verb|привыка+ть / привы+кнуть|to get used to|Pair: impf. / pf.; к + dative|Я привы+к к хо+лоду.|I’ve got used to the cold.|Past: привы+к, привы+кла.
+B1|noun|о+пыт|experience|Masculine|У неё+ большо+й о+пыт рабо+ты.|She has a lot of work experience.|The plural о+пыты means experiments.
+B1|noun|возмо+жность|opportunity|Feminine|Э+то хоро+шая возмо+жность.|This is a good opportunity.|Soft-sign feminine noun.
+B1|noun|зарпла+та|salary|Feminine|Зарпла+ту пла+тят два ра+за в ме+сяц.|Salary is paid twice a month.|From за+работная пла+та.
+B1|noun|расписа+ние|timetable|Neuter|Расписа+ние поездо+в измени+лось.|The train timetable has changed.|по расписа+нию: on schedule.
+B1|adjective|удо+бный|convenient, comfortable|Short form: удо+бен, удо+бна|Вам удо+бно в пя+тницу?|Is Friday convenient for you?|Takes the dative.
+B1|adverb|заче+м-то|for some reason|Indefinite adverb|Он заче+м-то закры+л дверь.|For some reason he shut the door.|Refers to an unknown purpose.
+B1|phrase|всё равно+|all the same|Fixed phrase|Мне всё равно+.|I don’t mind.|Can sound indifferent.
+B1|idiom|ни пу+ха ни пера+!|good luck!|Idiom|За+втра экза+мен? Ни пу+ха ни пера+!|Exam tomorrow? Good luck!|Reply: К чё+рту!
+B2|verb|убежда+ть / убеди+ть|to convince|Pair: impf. / pf.; + accusative|Он убеди+л меня+ оста+ться.|He convinced me to stay.|No first-person future of убеди+ть.
+B2|verb|предотвраща+ть / предотврати+ть|to prevent|Pair: impf. / pf.|Врачи+ предотврати+ли эпиде+мию.|Doctors prevented an epidemic.|Formal register.
+B2|verb|подчё+ркивать / подчеркну+ть|to emphasise, underline|Pair: impf. / pf.|Мини+стр подчеркну+л ва+жность рефо+рм.|The minister stressed the importance of reforms.|Common in news.
+B2|verb|пренебрега+ть / пренебре+чь|to neglect|Pair: impf. / pf.; + instrumental|Нельзя+ пренебрега+ть сно+м.|You mustn’t neglect sleep.|Bookish.
+B2|noun|после+дствие|consequence|Neuter|После+дствия бы+ли серьё+зными.|The consequences were serious.|Usually plural.
+B2|noun|то+чка зре+ния|point of view|Feminine|С мое+й то+чки зре+ния, э+то оши+бка.|From my point of view, this is a mistake.|с + genitive.
+B2|noun|дохо+д|income|Masculine|Дохо+ды населе+ния расту+т.|The population’s incomes are rising.|Opposite: расхо+д.
+B2|adjective|целесообра+зный|expedient, advisable|Short form: целесообра+зно|Э+то вря+д ли целесообра+зно.|That is hardly advisable.|Official style.
+B2|conjunction|несмотря+ на то что|even though|Introduces a clause|Он пришё+л, несмотря+ на то что был бо+лен.|He came even though he was ill.|Before a noun: несмотря+ на + accusative.
+B2|phrase|в тече+ние|during, over|+ genitive|В тече+ние го+да це+ны вы+росли.|Prices rose over the year.|Ends in -ие here.
+B2|idiom|бить баклу+ши|to idle about|Impf. idiom|Хва+тит бить баклу+ши!|Stop idling!|Colloquial.
+B2|idiom|спустя+ рукава+|carelessly|Adverbial idiom|Он рабо+тает спустя+ рукава+.|He works carelessly.|Opposite: засучи+в рукава+.`.split('\n').map(r=>{const [level,pos,ru,en,gram,ex,tr,note]=r.split('|');return{level,pos,ru,en,gram,ex,tr,note}});
+
+const STRESS=/(?<=[аеиоуыэюяАЕИОУЫЭЮЯ])\+/g;
+const plain=t=>t.replace(STRESS,'');
+const mark=(t,on)=>on?t.replace(STRESS,'\u0301'):plain(t);
+const TR=Object.fromEntries('а:a б:b в:v г:g д:d е:e ё:yo ж:zh з:z и:i й:y к:k л:l м:m н:n о:o п:p р:r с:s т:t у:u ф:f х:kh ц:ts ч:ch ш:sh щ:shch ъ: ы:y ь:’ э:e ю:yu я:ya'.split(' ').map(x=>x.split(':')));
+const latin=t=>[...plain(t)].map(c=>{const l=TR[c.toLowerCase()];return l===undefined?c:c===c.toLowerCase()?l:l.charAt(0).toUpperCase()+l.slice(1)}).join('');
+const day=(n=0)=>new Date(Date.now()-n*864e5).toDateString();
+const KEY='ru-b1b2';
+const fresh={done:[],srs:{},streak:0,last:'',count:0,goal:10,stress:true,auto:false,dark:matchMedia('(prefers-color-scheme: dark)').matches};
+const load=()=>{try{return{...fresh,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){return fresh}};
+const activity=p=>({...p,last:day(),count:p.last===day()?p.count+1:1,streak:p.last===day()?p.streak:p.last===day(1)?p.streak+1:1});
+const mastered=r=>r&&r.ivl>=21;
+const status=r=>!r?'New':mastered(r)?(r.due<=Date.now()?'Mastered, due':'Mastered'):r.due<=Date.now()?'Due':'Learning';
+const Icon=({n})=>{const d=lucide.icons[n],kids=d?(Array.isArray(d[0])?d:d[2]):[];return html`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">${kids.map(([t,a],i)=>React.createElement(t,{...a,key:i}))}</svg>`};
+const Badge=({l})=>html`<span className=${'text-sm font-bold rounded px-2 py-0.5 '+(l==='B1'?'bg-amber-200 text-amber-900':'bg-rose-900 text-rose-50')}>${l}</span>`;
+const Bar=({label,v})=>html`<div className="my-3"><div className="flex justify-between"><span>${label}</span><span>${v}%</span></div><div className="h-2 rounded bg-slate-300 dark:bg-slate-700"><div className="h-2 rounded bg-emerald-600" style=${{width:v+'%'}}></div></div></div>`;
+const Pick=({value,set,opts,label})=>html`<select aria-label=${label} value=${value} onChange=${e=>set(e.target.value)}>${opts.map(o=>html`<option key=${o} value=${o}>${o}</option>`)}</select>`;
+const hasTTS='speechSynthesis' in window;
+function speak(t){if(!hasTTS)return;const u=new SpeechSynthesisUtterance(plain(t).replace(' / ',', '));u.lang='ru-RU';u.rate=.9;const v=speechSynthesis.getVoices().find(v=>v.lang.startsWith('ru'));if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}
+
+function Example({x,stress}){const [n,setN]=useState(0),[ru,en]=x.split('|');return html`<button className="box w-full text-left mb-2" onClick=${()=>setN((n+1)%3)}><div className="ru text-lg" lang="ru">${mark(ru,stress)}</div><div className="opacity-70">${n===0?'Tap for translation':n===1?en:latin(ru)}</div></button>`}
+function Lesson({l,s,set,back}){
+ const [ans,setAns]=useState({}),m=t=>mark(t,s.stress),done=s.done.includes(l.id);
+ return html`<article className="max-w-2xl"><button className="btn mb-4" onClick=${back}>All lessons</button><div><${Badge} l=${l.level}/> ${l.cat}</div><h1 className="text-3xl my-3">${m(l.title)}</h1>
+ <ul className="list-disc pl-5 space-y-2 mb-6">${l.points.map(p=>html`<li key=${p}>${m(p)}</li>`)}</ul><h2 className="text-xl mb-2">Examples</h2>${l.ex.map(x=>html`<${Example} key=${x} x=${x} stress=${s.stress}/>`)}
+ <h2 className="text-xl mt-6 mb-2">Quiz</h2>${l.quiz.map(([q,o,c,why],i)=>html`<div className="box mb-3" key=${i}><p className="ru text-lg mb-2">${m(q)}</p><div className="flex flex-wrap gap-2">${o.map((v,k)=>html`<button key=${k} disabled=${ans[i]!==undefined} className=${'btn '+(ans[i]===undefined?'':k===c?'!opacity-100 bg-emerald-700 text-white':ans[i]===k?'!opacity-100 bg-rose-800 text-white':'')} onClick=${()=>{setAns({...ans,[i]:k});set(activity)}}>${m(v)}</button>`)}</div>${ans[i]!==undefined&&html`<p className="mt-2" role="status"><b>${ans[i]===c?'Correct. ':'Not quite. '}</b>${m(why)}</p>`}</div>`)}
+ ${Object.keys(ans).length===3&&html`<button className="btn mb-3" onClick=${()=>setAns({})}>Retry quiz</button>`}
+ <div><button className="btn on" disabled=${done} onClick=${()=>set(p=>({...activity(p),done:[...p.done,l.id]}))}><${Icon} n="Check"/>${done?'Lesson completed':'Mark lesson complete'}</button></div></article>`}
+
+function Flashcards({s,set}){
+ const [lv,setLv]=useState('All'),[st,setSt]=useState('Study queue'),[flip,setFlip]=useState(false),[cur,setCur]=useState(null);
+ const match=c=>{const r=s.srs[c.ru];if(lv!=='All'&&c.level!==lv)return false;if(st==='New')return !r;if(st==='Mastered')return mastered(r);const due=r&&(r.due<=Date.now()||r.ivl===0);return st==='Due'?due:!r||due};
+ const list=CARDS.filter(match).sort((a,b)=>(s.srs[a.ru]?.due||0)-(s.srs[b.ru]?.due||0));
+ const c=list.find(x=>x.ru===cur)||list[0];
+ useEffect(()=>{if(c&&s.auto&&!flip)speak(c.ru)},[c?.ru,s.auto]);
+ const rate=g=>{const r=s.srs[c.ru]||{ivl:0,ease:2.5,reps:0};
+  const ease=Math.max(1.3,r.ease+[-.2,-.15,0,.15][g]);
+  const ivl=g===0?0:g===1?Math.max(1,r.ivl*1.2):g===2?(r.reps===0?1:r.reps===1?6:r.ivl*ease):Math.max(21,r.ivl*ease*1.3);
+  set(p=>({...activity(p),srs:{...p.srs,[c.ru]:{ivl,ease,reps:g?r.reps+1:0,due:Date.now()+(ivl?ivl*864e5:60000)}}}));setFlip(false);setCur(list[1]?.ru||null)};
+ useEffect(()=>{const key=e=>{if(!c||e.repeat||e.ctrlKey||e.metaKey||/INPUT|SELECT/.test(e.target.tagName))return;if(e.code==='Space'){e.preventDefault();setCur(c.ru);setFlip(f=>!f)}else if(flip&&'1234'.includes(e.key))rate(+e.key-1)};addEventListener('keydown',key);return()=>removeEventListener('keydown',key)});
+ const reset=f=>v=>{f(v);setFlip(false);setCur(null)};
+ return html`<div className="max-w-xl mx-auto"><h1 className="text-3xl mb-3">Flashcards</h1><div className="flex gap-2 mb-4"><${Pick} label="Level" value=${lv} set=${reset(setLv)} opts=${['All','B1','B2']}/><${Pick} label="Status" value=${st} set=${reset(setSt)} opts=${['Study queue','Due','New','Mastered']}/><span className="ml-auto self-center">${list.length} cards</span></div>
+ ${!c?html`<div className="box">No cards here right now. Choose another level or status.</div>`:html`<div className="scene" key=${c.ru}><div className=${'card cursor-pointer '+(flip?'flipped':'')} onClick=${()=>{setCur(c.ru);setFlip(!flip)}}>
+ <div className="box face flex flex-col items-center justify-center text-center gap-4" aria-hidden=${flip}><div><${Badge} l=${c.level}/> ${c.pos}</div><div className="ru text-3xl" lang="ru">${mark(c.ru,s.stress)}</div>
+ <button className="btn" disabled=${!hasTTS} onClick=${e=>{e.stopPropagation();speak(c.ru)}}>🔊 ${hasTTS?'Audio':'Audio unavailable'}</button><button className="btn">Flip (Space)</button></div>
+ <div className="box face back space-y-3" aria-hidden=${!flip}><h2 className="text-2xl">${c.en}</h2><p><b>${mark(c.gram,s.stress)}</b></p><p className="ru text-lg">${mark(c.ex,s.stress)}</p><p>${c.tr}</p><p className="opacity-70">${mark(c.note,s.stress)}</p></div></div></div>
+ ${flip&&html`<div className="grid grid-cols-4 gap-2 mt-3">${['Again','Hard','Good','Easy'].map((t,g)=>html`<button key=${t} className="btn" onClick=${()=>rate(g)}>${g+1} ${t}</button>`)}</div>`}`}</div>`}
+
+function App(){
+ const [s,set]=useState(load),[view,setView]=useState('Dashboard'),[open,setOpen]=useState(null),[lv,setLv]=useState('All'),[cat,setCat]=useState('All'),[q,setQ]=useState('');
+ useEffect(()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}document.documentElement.classList.toggle('dark',s.dark)},[s]);
+ const go=v=>{setView(v);setOpen(null);scrollTo(0,0)};
+ const l=LESSONS.find(x=>x.id===open),next=LESSONS.find(x=>!s.done.includes(x.id)),today=s.last===day()?s.count:0,streak=s.last===day()||s.last===day(1)?s.streak:0;
+ const pct=v=>Math.round((LESSONS.filter(x=>x.level===v&&s.done.includes(x.id)).length+CARDS.filter(c=>c.level===v&&mastered(s.srs[c.ru])).length)/15*100);
+ const nav=[['Dashboard','LayoutDashboard'],['Lessons','BookOpen'],['Flashcards','Layers'],['Progress','ChartNoAxesColumn']];
+ return html`<div className="md:flex min-h-screen">
+ <nav className="fixed bottom-0 inset-x-0 z-10 flex md:flex-col md:w-52 md:top-0 md:right-auto bg-indigo-950 text-white p-2 gap-1" style=${{paddingBottom:'calc(.5rem + env(safe-area-inset-bottom,0px))'}}>${nav.map(([v,i])=>html`<button key=${v} aria-current=${view===v?'page':undefined} className=${'flex-1 md:flex-none flex flex-col md:flex-row items-center gap-1 md:gap-3 p-2 rounded text-sm '+(view===v?'bg-indigo-700':'')} onClick=${()=>go(v)}><${Icon} n=${i}/>${v}</button>`)}</nav>
+ <main className="flex-1 md:ml-52 p-4 md:p-8 pb-28 max-w-5xl">
+ <div className="flex flex-wrap justify-end gap-4 mb-5 text-sm">${[['stress','Stress marks'],['auto','Audio auto-play'],['dark','Dark mode']].map(([k,t])=>html`<label key=${k} className="flex items-center gap-1"><input type="checkbox" role="switch" checked=${s[k]} onChange=${e=>set(p=>({...p,[k]:e.target.checked}))}/>${t}</label>`)}</div>
+ ${view==='Dashboard'&&html`<h1 className="text-3xl mb-4">Your study desk</h1><div className="grid sm:grid-cols-2 gap-4"><div className="box"><h2 className="text-xl">${streak}-day streak</h2><${Bar} label=${`Daily goal: ${today} of ${s.goal} actions`} v=${Math.min(100,Math.round(today/s.goal*100))}/><label>Goal <${Pick} label="Daily goal" value=${s.goal} set=${v=>set(p=>({...p,goal:+v}))} opts=${[5,10,20,30]}/></label></div>
+ <div className="box"><h2 className="text-xl">Mastery</h2><${Bar} label="B1" v=${pct('B1')}/><${Bar} label="B2" v=${pct('B2')}/></div></div>
+ <button className="btn on mt-5" onClick=${()=>{if(next){setView('Lessons');setOpen(next.id)}else go('Flashcards')}}>Continue learning: ${next?mark(next.title,s.stress):'review flashcards'}</button>`}
+ ${view==='Lessons'&&(l?html`<${Lesson} key=${l.id} l=${l} s=${s} set=${set} back=${()=>setOpen(null)}/>`:html`<h1 className="text-3xl mb-3">Lessons</h1><div className="flex flex-wrap gap-2 mb-4"><${Pick} label="Level" value=${lv} set=${setLv} opts=${['All','B1','B2']}/><${Pick} label="Category" value=${cat} set=${setCat} opts=${['All','Grammar','Reading','Cases & Verbs','Conversation']}/></div>
+ <div className="grid sm:grid-cols-2 gap-3">${LESSONS.filter(x=>(lv==='All'||x.level===lv)&&(cat==='All'||x.cat===cat)).map(x=>html`<button key=${x.id} className="box text-left" onClick=${()=>{setOpen(x.id);scrollTo(0,0)}}><${Badge} l=${x.level}/> ${x.cat}<h2 className="text-xl mt-2">${mark(x.title,s.stress)}</h2>${s.done.includes(x.id)&&html`<p className="text-emerald-600 font-bold">Completed</p>`}</button>`)}</div>
+ ${!LESSONS.some(x=>(lv==='All'||x.level===lv)&&(cat==='All'||x.cat===cat))&&html`<p className="box">No lessons match. Change a filter.</p>`}`)}
+ ${view==='Flashcards'&&html`<${Flashcards} s=${s} set=${set}/>`}
+ ${view==='Progress'&&html`<h1 className="text-3xl mb-3">Vocabulary bank</h1><input className="w-full mb-3" aria-label="Search words" placeholder="Search Russian or English" value=${q} onChange=${e=>setQ(e.target.value)}/><div className="box overflow-x-auto"><table className="w-full text-left"><thead><tr><th>Word or phrase</th><th>Meaning</th><th>Level</th><th>Status</th></tr></thead><tbody>${CARDS.filter(c=>(plain(c.ru)+' '+c.en).toLowerCase().includes(q.toLowerCase().replace(/\u0301/g,''))).map(c=>html`<tr key=${c.ru} className="border-t border-slate-300 dark:border-slate-700"><td className="ru py-2 pr-3">${mark(c.ru,s.stress)}</td><td className="pr-3">${c.en}</td><td><${Badge} l=${c.level}/></td><td>${status(s.srs[c.ru])}</td></tr>`)}</tbody></table></div>`}
+ </main></div>`}
+ReactDOM.createRoot(document.getElementById('root')).render(html`<${App}/>`);
+</script></body></html>
